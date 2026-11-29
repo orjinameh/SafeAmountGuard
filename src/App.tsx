@@ -161,7 +161,7 @@ export default function App() {
         </div>
         <div className="header-right">
           {activeFlags.length > 0 ? (
-            <div className="flag-list" aria-label="Enabled amplifiers">
+            <div className="flag-list" aria-label="Enabled extra checks">
               {activeFlags.map((flag) => <span key={flag} className="flag-chip">{flag}=1</span>)}
             </div>
           ) : null}

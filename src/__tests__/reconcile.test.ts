@@ -102,8 +102,8 @@ describe("reconcile gate", () => {
   });
 });
 
-describe("amplifier flags", () => {
-  it("leaves every amplifier off unless explicitly enabled", () => {
+describe("extra-check flags", () => {
+  it("leaves every extra check off unless explicitly enabled", () => {
     const defaults = readFlags("");
     expect(defaults.lineCount).toBe(false);
     expect(defaults.adjustments).toBe(false);

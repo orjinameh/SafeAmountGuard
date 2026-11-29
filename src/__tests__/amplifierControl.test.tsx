@@ -4,12 +4,12 @@ import { AmplifierControl } from "../components/AmplifierControl";
 import { fixtures } from "../domain/fixtures";
 import { readFlags, toggleFlagInSearch, updateFlagState } from "../flags";
 
-describe("in-app amplifier control", () => {
+describe("in-app extra checks control", () => {
   it("renders three visible labelled toggles on a plain visit", () => {
     const html = renderToStaticMarkup(
       <AmplifierControl flags={readFlags("")} onToggle={() => {}} />,
     );
-    expect(html).toContain("Amplifiers");
+    expect(html).toContain("Extra checks");
     expect(html).toContain("Count guard");
     expect(html).toContain("Adjustments");
     expect(html).toContain("Fingerprint");

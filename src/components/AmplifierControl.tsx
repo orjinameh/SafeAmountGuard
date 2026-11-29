@@ -14,7 +14,7 @@ const controls: Array<{ key: AmplifierKey; field: keyof FlagState; label: string
 export function AmplifierControl({ flags, onToggle }: Props) {
   return (
     <fieldset className="amplifier-control">
-      <legend>Amplifiers</legend>
+      <legend>Extra checks</legend>
       <div className="amplifier-toggles">
         {controls.map((control) => (
           <label key={control.key} className="amplifier-toggle">
@@ -22,13 +22,13 @@ export function AmplifierControl({ flags, onToggle }: Props) {
               type="checkbox"
               checked={Boolean(flags[control.field])}
               onChange={() => onToggle(control.key)}
-              aria-describedby="amplifier-hint"
+              aria-describedby="extra-checks-hint"
             />
             <span>{control.label}</span>
           </label>
         ))}
       </div>
-      <p id="amplifier-hint" className="amplifier-hint">Optional checks; the same toggles are available as URL flags.</p>
+      <p id="extra-checks-hint" className="amplifier-hint">Optional checks; the same controls are available as URL flags.</p>
     </fieldset>
   );
 }

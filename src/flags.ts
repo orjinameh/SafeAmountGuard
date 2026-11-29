@@ -13,7 +13,7 @@ export const AMPLIFIER_KEYS = {
 
 export type AmplifierKey = keyof typeof AMPLIFIER_KEYS;
 
-/** Every amplifier is off by default. Only an explicit `=1` enables one. */
+/** Every extra check is off by default. Only an explicit `=1` enables one. */
 export function readFlags(search: string): FlagState {
   const params = new URLSearchParams(search);
   const enabled = (key: string) => params.get(key) === "1";

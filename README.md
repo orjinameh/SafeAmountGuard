@@ -9,9 +9,11 @@
 
 ![SafeAmount Guard demo: a clean verified statement, then the gate flipping to BLOCKED](docs/demo.gif)
 
-[Watch the narrated demo (~118 s)](docs/demo.mp4) · [See the clean statement](docs/screenshot-1.png) · Static proof: [clean statement](public/demo/statement-clean.html) / [blocked notice](public/demo/statement-blocked.html)
+**Live demo:** [safe-amount-guard.vercel.app](https://safe-amount-guard.vercel.app)
 
-No live deployment: the brief does not require one, and no bill data ever leaves your browser.
+[Watch the narrated demo (~118 s)](docs/demo.mp4) · [See the clean statement](docs/screenshot-1.png) · Proof pages: [clean statement](public/demo/statement-clean.html) / [blocked notice](public/demo/statement-blocked.html)
+
+There is no account to create, and bill details are never uploaded — you can use the live demo or run a copy entirely in your own browser.
 
 ## The problem
 
@@ -27,7 +29,7 @@ The money at stake is the amount on the line: an unexplained back-bill, a charge
 
 - **Type once, get two artifacts.** An itemized A4 print statement and a 600 px email with a plain-text twin, both rendered from one locked Hyper Elements design.
 - **Fail closed, not decorate.** Amounts parse to integer cents; unparseable amounts, a missing total, empty lines, exact duplicate rows and a line-sum mismatch withhold the statement entirely.
-- **See what was checked.** The VERIFIED strip prints the equation, the Diagnostics tab shows codes and paths, and the **Fingerprint** toggle (or `?fp=1`) stamps a fingerprint of the checked fields.
+- **See what was checked.** The VERIFIED strip prints the equation, the Diagnostics tab shows codes and paths, and the **Fingerprint** check (or `?fp=1`) stamps a fingerprint of the checked fields.
 
 **Before:** a total you cannot reconcile and no record of whether anyone checked it. **After:** a VERIFIED statement with `120.00 + 35.00 = 155.00 · stated 155.00` printed on it, or a BLOCKED notice naming the exact `25.00` gap — never a statement carrying a wrong number.
 
@@ -56,8 +58,8 @@ A statement is only useful if the number on it has been checked. An explainer th
 |---|---|---|
 | Paste-and-explain decoders (keepmd, healthplandecoder, billclear) | Plain-English explanation of a bill you can supply as text | Need source prose; not a statement you render as your own Document and Email |
 | Invoice validators (flowparse, invoiceinspect, temlavo) | Multiple arithmetic and consistency checks for reviewers | Return validation results, not a recipient-facing fail-closed statement artifact |
-| Same-challenge entries ([Metered #261](https://github.com/hyper-elements/hyper-elements/discussions/261), [Quittance #417](https://github.com/hyper-elements/hyper-elements/discussions/417), [#441](https://github.com/hyper-elements/hyper-elements/discussions/441)) | Multi-output kits, computed balances and honesty gates | Built for their own scenarios; this one answers exactly one question from typed fields |
-| SafeAmount Guard | Typed fields → integer cents → fail-closed gate → Document, Email and text | No parsing, no PDF, no legal advice; adjustments need the **Adjustments** toggle or `?adj=1` |
+| Spreadsheet `=SUM` | Flexible, familiar arithmetic | A newly appended row can sit outside the range without any warning |
+| SafeAmount Guard | Typed fields → integer cents → fail-closed gate → Document, Email and text | No parsing, no PDF, no legal advice; adjustments need the **Adjustments** check or `?adj=1` |
 
 **Trust model.** The app never asks for an account, API key, payment detail or the raw bill, and sends nothing anywhere. It does not parse prose or PDFs and gives no legal, rights or dispute advice. A fingerprint, when enabled, proves only which typed fields were checked — not that a bill is genuine. Blocked output carries no statement and no fingerprint.
 
@@ -70,17 +72,17 @@ npm install
 npm run dev        # open http://localhost:5173
 ```
 
-The clean sample is preloaded: **Northside Medical Group / INV-2026-1048**, `120.00 + 35.00 = stated 155.00`. This is a synthetic fixture, not a real bill.
+The clean sample is preloaded: **Northside Medical Group / INV-2026-1048**, `120.00 + 35.00 = stated 155.00`. It is a synthetic fixture, not a real bill.
 
 1. Switch **Document → Email → Plain text** to see one dataset in three outputs.
 2. Click **Inject mismatch**. The gate flips to **BLOCKED**; the report names the `25.00` gap and neither output tab contains a statement.
 3. Set **Stated total** back to `155.00`. The statement returns; click **Copy HTML** or **Download .html**.
-4. Optional amplifiers, all off on a plain visit: tick **Count guard**, **Adjustments** or **Fingerprint** in the visible **Amplifiers** fieldset below the fixture bar, or append `?lc=1`, `?adj=1` or `?fp=1` to the URL. Ticking a box updates the address bar immediately, deep links still load the enabled state, and the matching amplifier fixtures appear only when their check is on (try **Count mismatch**, **Tax line** and **Bad adjustment**).
+4. Optional extra checks, all off on a plain visit: tick **Count guard**, **Adjustments** or **Fingerprint** in the **Extra checks** panel below the fixture bar, or append `?lc=1`, `?adj=1` or `?fp=1` to the URL. Ticking a box updates the address bar immediately, deep links still load the enabled state, and the matching fixtures appear only when their check is on (try **Count mismatch**, **Tax line** and **Bad adjustment**).
 
-Verify and regenerate the committed proof pages:
+Verify and regenerate the static proof pages:
 
 ```bash
-npm test            # 20 vitest checks
+npm test            # 20 checks
 npm run build       # typecheck + production bundle in dist/
 npm run prerender   # rewrites public/demo/*.html and *.txt
 ```
@@ -89,32 +91,32 @@ No environment variables, API keys, accounts, database or network service are re
 
 ## Features
 
-Everything below is **working**, not simulated; the three amplifiers are off by default and can be enabled either with the visible checkboxes or with their URL flags.
+| Capability | Where to see it |
+|---|---|
+| Strict `parseCents()` (regex + zod) — no float parsing of formatted money | `src/domain/money.ts` |
+| Fail-closed `reconcile()` gate: unparseable amount, missing/unparseable total, empty lines, exact duplicates, line-sum mismatch | `src/domain/reconcile.ts`, **Inject mismatch** fixture |
+| A4 `<Document>` statement with header, footer and page number | Document tab, `src/designs/StatementDocument.tsx` |
+| 600 px `<Email>` plus plain-text twin from one design | Email and Plain text tabs, `src/designs/StatementEmail.tsx` |
+| Diagnostics strip via `formatDiagnostics()`; retryable `ElementsError` state | Diagnostics tab, `src/designs/render.ts` |
+| Copy HTML / download `.html` and static proof pages | Output tabs, `public/demo/` |
+| Nine sample fixtures and 20 automated checks | `src/domain/fixtures.ts`, `src/__tests__/` |
+| **Extra checks** panel: labelled Count guard / Adjustments / Fingerprint checkboxes that update state immediately and mirror `lc`/`adj`/`fp` into the URL; deep links and tab changes preserve the query string | Below the fixture bar, `src/flags.ts`, `src/App.tsx` |
+| Three restrained anime.js v4 moments, skipped under `prefers-reduced-motion` | `src/motion/useSignatureMotion.ts` |
+| Count guard: a right sum still blocks when a charge is missing | **Count guard** check or `?lc=1`, then **Count mismatch** |
+| Adjustments: signed tax / fee / deposit and discount / already-paid rows | **Adjustments** check or `?adj=1`, then **Tax line**, **Already paid**, **Bad adjustment** |
+| Fingerprint: stable SHA-256 marker of the checked fields | **Fingerprint** check or `?fp=1`; change one cent to see it change |
 
-| Feature | Status | Where to see it |
-|---|---|---|
-| Strict `parseCents()` (regex + zod) — no float parsing of formatted money | Working | `src/domain/money.ts` |
-| Fail-closed `reconcile()` gate: unparseable amount, missing/unparseable total, empty lines, exact duplicates, line-sum mismatch | Working | `src/domain/reconcile.ts`, **Inject mismatch** fixture |
-| A4 `<Document>` statement with header, footer and page number | Working | Document tab, `src/designs/StatementDocument.tsx` |
-| 600 px `<Email>` plus plain-text twin from one design | Working | Email and Plain text tabs, `src/designs/StatementEmail.tsx` |
-| Diagnostics strip via `formatDiagnostics()`; retryable `ElementsError` state | Working | Diagnostics tab, `src/designs/render.ts` |
-| Copy HTML / download `.html` and prerendered static proof pages | Working | Output tabs, `public/demo/` |
-| Five core fixtures + three amplifier fixtures; 20 Vitest checks | Working | `src/domain/fixtures.ts`, `src/__tests__/` |
-| Visible **Amplifiers** fieldset: labelled Count guard / Adjustments / Fingerprint checkboxes that update state immediately and mirror `lc`/`adj`/`fp` into the URL via `history.replaceState`; deep links and tab changes preserve the query string | Working | Amplifiers fieldset below the fixture bar, `src/components/AmplifierControl.tsx`, `src/flags.ts`, `src/App.tsx` |
-| Three restrained anime.js v4 moments, skipped under `prefers-reduced-motion` | Working | `src/motion/useSignatureMotion.ts` |
-| S1 · expected charge-count guard (**Count guard** checkbox or `?lc=1`) | Working | **Count mismatch** fixture: right sum, missing charge, still blocked |
-| S2 · signed adjustments (**Adjustments** checkbox or `?adj=1`) | Working | **Tax line**, **Already paid**, **Bad adjustment** fixtures |
-| S3 · SHA-256 reconciliation fingerprint (**Fingerprint** checkbox or `?fp=1`) | Working | Document footer and Email text; changes on a one-cent edit |
+## How Hyper Elements is used
 
-## How it meets the judging criteria
+`@hyper-elements/react` 0.5.2 provides the rendering layer and the template definition:
 
-- **Originality:** the fail-closed gate is the hero — a statement is withheld, not decorated. See the BLOCKED frame in the demo GIF; the red-team scan of same-challenge bill entries found computed or displayed totals but no refusal to render a lying statement.
-- **Design quality:** paper/ink/mint tokens, A4 and 600 px layouts, loading/empty/error/disabled/focus states and reduced-motion reveals in `src/styles.css` and `src/motion/useSignatureMotion.ts`.
-- **Practical value:** a wrong total cannot be rendered as verified. Click **Inject mismatch** in the demo and read the named `25.00` gap; no parsing and no legal claims stand in the way.
-- **Effective use of Hyper Elements:** `@hyper-elements/react` 0.5.2 supplies `<Document>`, `<Email>`, `template()` with typed `prop.text()`/`prop.list()` fields, `render()`, `validate()`, `formatDiagnostics()` and `ElementsError` — all in `src/designs/statementTemplate.tsx` and `src/designs/render.ts`.
-- **Overall execution:** 20 passing Vitest checks (including the visible toggle and URL-sync tests), a passing `npm run build`, 11/11 Playwright DOM assertions in the demo stage, committed static fallback artifacts and a cited README.
+- `template()` defines `safeamount.SafeAmountStatement` v1.0.0 with typed `prop.text()` and `prop.list()` fields, an example, and a `render()` that outputs the locked design.
+- `<Document>`, `<PageHeader>`, `<PageFooter>` and `<PageNumber>` turn that design into A4 print HTML with a header, footer and page number.
+- `<Email>` renders the same content at 600 px with preview text. `render()` returns HTML and a plain-text twin, so each statement ships in both forms.
+- `validate()` runs before `render()` as a second gate, `formatDiagnostics()` produces the Diagnostics tab, and `ElementsError` is surfaced as a retryable error state.
+- Blocked notices use the same library components, so the checked and unchecked paths share one rendering model. `npm run prerender` reuses them to write the static HTML/text proof pages.
 
-## Architecture and stack
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -131,37 +133,28 @@ flowchart TD
     Text --> Out
 ```
 
-React 19.3.1 + TypeScript + Vite is the local build harness; `@hyper-elements/react` 0.5.2 is the mandated sponsor library; zod validates inputs and animejs v4 handles restrained motion. Next.js, MongoDB, server routes, env vars, accounts and deployment are deliberately absent: the brief mandates only Hyper Elements and React 18+ and states that a live deployment is not required. All logic runs in the browser; `npm run prerender` reuses the same components to write the static proof pages.
+React 19.3.1, TypeScript and Vite make up the app; zod validates inputs and animejs v4 handles restrained motion. All logic runs in the browser. You can try the hosted demo or build `dist/` and serve the static bundle yourself — either way there is no server, database, account or environment variable involved.
 
-## Limitations and roadmap
-
-**What does not work yet**
+## Limitations and ideas for later
 
 - Typed fields only: no PDF, OCR, pasted-prose parsing, LLM or multi-page ingestion. The clean bill is a synthetic sample.
 - No legal, rights, dispute-worthiness or payment advice.
-- No accounts, saved bills, history, sharing, API calls or deployment.
-- No PDF or Canvas/image output: those need Node-only peer dependencies and font bytes.
-- Without **Adjustments** (checkbox or `?adj=1`), an honest bill with tax, discounts, fees or an already-paid amount will block, because the core gate compares typed lines with the stated total. That is a deliberate false-block trade-off in favour of never approving an unchecked number.
+- No accounts, saved bills, history, sharing or API calls.
+- No PDF or Canvas/image output; those need Node-only peer dependencies and font bytes.
+- Without **Adjustments** (check or `?adj=1`), an honest bill with tax, discounts, fees or an already-paid amount will block, because the core gate compares typed lines with the stated total. That is a deliberate false-block trade-off in favour of never approving an unchecked number.
 - The fingerprint proves **which fields were checked**, not that a bill is genuine.
-- `npm run build` emits a chunk-size warning (~969 kB of JS, Hyper Elements in the client bundle) and two advisory lint warnings; neither affects output correctness. React resolved to 19.3.1, which satisfies the brief's React 18+ requirement.
-- The demo was checked by DOM assertions and programmatic frame/caption checks; no human visual review of the frames was recorded.
+- `npm run build` emits a chunk-size warning (~970 kB of JS, Hyper Elements in the client bundle) and two advisory lint warnings; neither affects output correctness.
+- No screen-reader audit or human visual review of the sample renders has been published.
 
-**Next (from the amplifier roadmap)**
+Ideas for later: enforce "checked = rendered" through the template `check()` API with snapshots; drive UI validation from one field spec; add an email-client preview tab and a source-beside-rows pane; with a Node pre-render step, add PDF and Canvas outputs, builder design JSON and a session check log. Parsing prose or PDFs, dispute advice, saved bills, accounts and keys are intentionally out of scope.
 
-1. Route the gate through template `check()` with snapshots so "checked = rendered" is enforced by the library, and drive UI validation from one field spec.
-2. Add a free email-client proof tab via `renderInEmailClients()`, and a "before" pane that shows the source bill beside the rows without parsing it.
-3. With a Node pre-render step: PDF output, a Canvas share card, native builder design JSON and a session check log.
-4. Explicitly never: parsing prose or PDFs, dispute or legal advice, saved bills, accounts, keys or approval-gated APIs.
+## Sources
 
-## Evidence and sources
+- Medical-bill confusion, surprise amounts and ignored bills: [Becker's Hospital Review survey](https://www.beckershospitalreview.com/finance/61-of-patients-confused-by-medical-bills-survey-finds/)
+- Late payment from amount discrepancies: [Invoice Ninja](https://invoiceninja.com/5-reasons-why-clients-pay-freelance-invoices-late/)
+- Unexplained utility back-bill: [Reddit](https://www.reddit.com/r/legaladvice/comments/oy47bn/power_company_is_slapping_me_with_a_1000_bill_and/)
+- Spreadsheet sum range failure: [Reddit](https://redd.it/1xpbwyf)
+- Alternatives: [keepmd](https://keepmd.org/eob-decoder), [healthplandecoder](https://healthplandecoder.com), [billclear](https://nexusdocs.ai/billclear.html), [flowparse](https://flowparse.io/invoice-validation), [invoiceinspect](https://invoiceinspect.app/invoice-calculation-checker), [temlavo](https://temlavo.com/docs/checks)
+- Library: [Hyper Elements docs](https://www.hyperelements.dev/docs) and [template gallery](https://www.hyperelements.dev/templates)
 
-Problem claims used above, with discovery IDs from the research pipeline:
-
-- P25, P26, P27, P56 — "60.5 percent ... confusing", "48.8 percent ... surprise", multiple bills for one service, bills ignored into collections: [Becker's Hospital Review survey](https://www.beckershospitalreview.com/finance/61-of-patients-confused-by-medical-bills-survey-finds/)
-- P55 — "a discrepancy over the amount due, work completed, or erroneous information": [Invoice Ninja](https://invoiceninja.com/5-reasons-why-clients-pay-freelance-invoices-late/)
-- P22 — "Power Company is slapping me with a $1000 bill and won't budge": [Reddit](https://www.reddit.com/r/legaladvice/comments/oy47bn/power_company_is_slapping_me_with_a_1000_bill_and/)
-- Spreadsheet row-101 failure (same thread, short link): [Reddit](https://redd.it/1xpbwyf)
-- Decoder and validator alternatives: [keepmd](https://keepmd.org/eob-decoder), [healthplandecoder](https://healthplandecoder.com), [billclear](https://nexusdocs.ai/billclear.html), [flowparse](https://flowparse.io/invoice-validation), [invoiceinspect](https://invoiceinspect.app/invoice-calculation-checker), [temlavo](https://temlavo.com/docs/checks)
-- Challenge rules and dates: [official discussion #209](https://github.com/hyper-elements/hyper-elements/discussions/209) · template gallery: [hyperelements.dev/templates](https://www.hyperelements.dev/templates) · library docs: [hyperelements.dev/docs](https://www.hyperelements.dev/docs)
-
-**Team:** two builders. **License:** no LICENSE file was added in this build; the mandated [Hyper Elements library](https://github.com/hyper-elements/hyper-elements) is MIT-licensed. **Acknowledgements:** built with `@hyper-elements/react`, the open-source React content engine by the Unlayer team, for the Hyper Elements Template Challenge.
+**Team:** two builders. **License:** MIT, matching the [Hyper Elements library](https://github.com/hyper-elements/hyper-elements) this project builds on. **Acknowledgements:** built with `@hyper-elements/react` by the Unlayer team, and shaped by the public bill-confusion reports linked above.
