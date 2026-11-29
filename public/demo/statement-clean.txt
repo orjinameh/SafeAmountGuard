@@ -1,0 +1,26 @@
+Statement of charges · reconciled
+
+NORTHSIDE MEDICAL GROUP
+
+Reference INV-2026-1048
+
+---
+
+Amount due
+
+155.00
+
+The line items below were checked against this total before this statement was produced.
+
+---
+
+Charge | Amount
+Consultation | 120.00
+Lab work | 35.00
+Stated total (verified) | 155.00
+
+Check: 120.00 + 35.00 = 155.00 · stated 155.00
+
+---
+
+v1 · built from the fields you entered, never parsed. No statement is produced when the total does not reconcile.

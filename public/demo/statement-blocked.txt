@@ -1,0 +1,23 @@
+BLOCKED · no statement produced
+
+THIS TOTAL DID NOT RECONCILE
+
+SafeAmount Guard refuses to render a statement when any check blocks it. Correct the items below, then the statement can be produced.
+
+---
+
+What was checked
+
+120.00 + 35.00 = 155.00 · stated 180.00
+
+Stated total: 180.00 · computed: 155.00 · gap: 25.00
+
+---
+
+Blocking issues
+
+- The lines add to 155.00 but the stated total is 180.00 — a gap of 25.00.
+
+---
+
+Neutral next step: ask the issuer for an itemised bill that shows these amounts. This notice is arithmetic, not legal or payment advice.

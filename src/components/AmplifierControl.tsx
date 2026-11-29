@@ -1,0 +1,34 @@
+import type { AmplifierKey, FlagState } from "../flags";
+
+interface Props {
+  flags: FlagState;
+  onToggle: (key: AmplifierKey) => void;
+}
+
+const controls: Array<{ key: AmplifierKey; field: keyof FlagState; label: string }> = [
+  { key: "lc", field: "lineCount", label: "Count guard" },
+  { key: "adj", field: "adjustments", label: "Adjustments" },
+  { key: "fp", field: "fingerprint", label: "Fingerprint" },
+];
+
+export function AmplifierControl({ flags, onToggle }: Props) {
+  return (
+    <fieldset className="amplifier-control">
+      <legend>Amplifiers</legend>
+      <div className="amplifier-toggles">
+        {controls.map((control) => (
+          <label key={control.key} className="amplifier-toggle">
+            <input
+              type="checkbox"
+              checked={Boolean(flags[control.field])}
+              onChange={() => onToggle(control.key)}
+              aria-describedby="amplifier-hint"
+            />
+            <span>{control.label}</span>
+          </label>
+        ))}
+      </div>
+      <p id="amplifier-hint" className="amplifier-hint">Optional checks; the same toggles are available as URL flags.</p>
+    </fieldset>
+  );
+}
