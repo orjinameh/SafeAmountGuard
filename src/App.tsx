@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { ElementsError } from "@hyper-elements/react";
-import { AmplifierControl } from "./components/AmplifierControl";
+import { ExtraChecksControl } from "./components/ExtraChecksControl";
 import { BillEditor } from "./components/BillEditor";
 import { FixtureBar } from "./components/FixtureBar";
 import { GateStrip, GuardReportPanel } from "./components/GuardReportPanel";
@@ -20,7 +20,7 @@ import {
   readFlags,
   toggleFlagInSearch,
   updateFlagState,
-  type AmplifierKey,
+  type ExtraCheckKey,
   type FlagState,
 } from "./flags";
 import { billReducer, initialState } from "./state/billState";
@@ -108,7 +108,7 @@ export default function App() {
     });
   }, [bill, fingerprint, report, tab, renderNonce]);
 
-  function toggleFlag(key: AmplifierKey) {
+  function toggleFlag(key: ExtraCheckKey) {
     const search = toggleFlagInSearch(window.location.search, key);
     window.history.replaceState(
       null,
@@ -177,7 +177,7 @@ export default function App() {
         </section>
 
         <FixtureBar activeFixture={state.activeFixture} flags={flags} onLoad={loadFixture} />
-        <AmplifierControl flags={flags} onToggle={toggleFlag} />
+        <ExtraChecksControl flags={flags} onToggle={toggleFlag} />
 
         <div className="workbench">
           <BillEditor state={state} dispatch={dispatch} flags={flags} />

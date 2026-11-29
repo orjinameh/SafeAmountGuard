@@ -5,13 +5,13 @@ export interface FlagState extends Features {
 }
 
 /** Query key → React field. The control and deep links share this map. */
-export const AMPLIFIER_KEYS = {
+export const EXTRA_CHECK_KEYS = {
   lc: "lineCount",
   adj: "adjustments",
   fp: "fingerprint",
 } as const;
 
-export type AmplifierKey = keyof typeof AMPLIFIER_KEYS;
+export type ExtraCheckKey = keyof typeof EXTRA_CHECK_KEYS;
 
 /** Every extra check is off by default. Only an explicit `=1` enables one. */
 export function readFlags(search: string): FlagState {
@@ -36,7 +36,7 @@ export function activeFlagList(flags: FlagState): string[] {
 }
 
 /** Returns the next search string; callers preserve pathname and hash. */
-export function toggleFlagInSearch(search: string, key: AmplifierKey): string {
+export function toggleFlagInSearch(search: string, key: ExtraCheckKey): string {
   const params = new URLSearchParams(search);
   if (params.get(key) === "1") params.delete(key);
   else params.set(key, "1");
@@ -45,7 +45,7 @@ export function toggleFlagInSearch(search: string, key: AmplifierKey): string {
 }
 
 /** Immediate React state update; availability is never guessed or changed. */
-export function updateFlagState(flags: FlagState, key: AmplifierKey): FlagState {
-  const field = AMPLIFIER_KEYS[key];
+export function updateFlagState(flags: FlagState, key: ExtraCheckKey): FlagState {
+  const field = EXTRA_CHECK_KEYS[key];
   return { ...flags, [field]: !flags[field] };
 }

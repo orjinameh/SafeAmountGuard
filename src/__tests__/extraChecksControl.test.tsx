@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { AmplifierControl } from "../components/AmplifierControl";
+import { ExtraChecksControl } from "../components/ExtraChecksControl";
 import { fixtures } from "../domain/fixtures";
 import { readFlags, toggleFlagInSearch, updateFlagState } from "../flags";
 
 describe("in-app extra checks control", () => {
   it("renders three visible labelled toggles on a plain visit", () => {
     const html = renderToStaticMarkup(
-      <AmplifierControl flags={readFlags("")} onToggle={() => {}} />,
+      <ExtraChecksControl flags={readFlags("")} onToggle={() => {}} />,
     );
     expect(html).toContain("Extra checks");
     expect(html).toContain("Count guard");
@@ -24,7 +24,7 @@ describe("in-app extra checks control", () => {
     flags = updateFlagState(flags, "fp");
     expect(flags).toMatchObject({ lineCount: true, adjustments: true, fingerprint: true });
 
-    const html = renderToStaticMarkup(<AmplifierControl flags={flags} onToggle={() => {}} />);
+    const html = renderToStaticMarkup(<ExtraChecksControl flags={flags} onToggle={() => {}} />);
     expect(html.match(/checked/g)?.length).toBe(3);
 
     const visible = fixtures.filter((fixture) => !fixture.flag || flags[fixture.flag]);

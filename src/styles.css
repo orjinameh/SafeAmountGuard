@@ -189,7 +189,7 @@ a { color: var(--focus); text-decoration-thickness: 1px; text-underline-offset: 
 .fixture-danger { border-color: var(--blocked); color: var(--blocked); }
 .fixture-danger.is-active { background: var(--blocked); border-color: var(--blocked); color: #fff; }
 
-.amplifier-control {
+.extra-checks-control {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -200,7 +200,7 @@ a { color: var(--focus); text-decoration-thickness: 1px; text-underline-offset: 
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
 }
-.amplifier-control legend {
+.extra-checks-control legend {
   padding: 0 var(--space-2);
   font-size: 11px;
   font-weight: 650;
@@ -208,8 +208,8 @@ a { color: var(--focus); text-decoration-thickness: 1px; text-underline-offset: 
   text-transform: uppercase;
   color: var(--muted);
 }
-.amplifier-toggles { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.amplifier-toggle {
+.extra-checks-toggles { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.extra-checks-toggle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -222,10 +222,10 @@ a { color: var(--focus); text-decoration-thickness: 1px; text-underline-offset: 
   cursor: pointer;
   transition: background var(--motion-fast), border-color var(--motion-fast);
 }
-.amplifier-toggle:hover { background: var(--paper); border-color: var(--ink); }
-.amplifier-toggle:has(input:checked) { background: var(--verified-wash); border-color: var(--verified); color: var(--verified); }
-.amplifier-toggle input { width: 16px; height: 16px; accent-color: var(--verified); }
-.amplifier-hint { margin: 0; font-size: 11px; color: var(--muted); }
+.extra-checks-toggle:hover { background: var(--paper); border-color: var(--ink); }
+.extra-checks-toggle:has(input:checked) { background: var(--verified-wash); border-color: var(--verified); color: var(--verified); }
+.extra-checks-toggle input { width: 16px; height: 16px; accent-color: var(--verified); }
+.extra-checks-hint { margin: 0; font-size: 11px; color: var(--muted); }
 
 .workbench {
   display: grid;
